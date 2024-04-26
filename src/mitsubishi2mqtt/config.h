@@ -16,7 +16,11 @@
 
 /*#define MY_LANGUAGE fr-FR // define your language*/
 
+#ifdef GIT_VERSION
+const PROGMEM char* m2mqtt_version = GIT_VERSION;
+#else
 const PROGMEM char* m2mqtt_version = "2024.8.1";
+#endif
 
 //Define global variables for files
 #ifdef ESP32
