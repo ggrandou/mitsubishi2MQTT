@@ -1010,7 +1010,7 @@ void handleMetrics(){
   heatpumpSettings currentSettings = hp.getSettings();
   heatpumpStatus currentStatus = hp.getStatus();
 
-  String hppower = currentSettings.power == "ON" ? "1" : "0";
+  String hppower = strcmp(currentSettings.power, "ON") == 0 ? "1" : "0";
 
   String hpfan = currentSettings.fan;
   if(hpfan == "AUTO") hpfan = "-1";
@@ -1021,20 +1021,20 @@ void handleMetrics(){
   if(hpvane == "SWING") hpvane = "0";
 
   String hpwidevane = "-2";
-  if(currentSettings.wideVane == "SWING") hpwidevane = "0";
-  if(currentSettings.wideVane == "<<") hpwidevane = "1";
-  if(currentSettings.wideVane == "<") hpwidevane = "2";
-  if(currentSettings.wideVane == "|") hpwidevane = "3";
-  if(currentSettings.wideVane == ">") hpwidevane = "4";
-  if(currentSettings.wideVane == ">>") hpwidevane = "5";
-  if(currentSettings.wideVane == "<>") hpwidevane = "6";
+  if(strcmp(currentSettings.wideVane, "SWING") == 0) hpwidevane = "0";
+  if(strcmp(currentSettings.wideVane, "<<") == 0)    hpwidevane = "1";
+  if(strcmp(currentSettings.wideVane, "<") == 0)     hpwidevane = "2";
+  if(strcmp(currentSettings.wideVane, "|") == 0)     hpwidevane = "3";
+  if(strcmp(currentSettings.wideVane, ">") == 0)     hpwidevane = "4";
+  if(strcmp(currentSettings.wideVane, ">>") == 0)    hpwidevane = "5";
+  if(strcmp(currentSettings.wideVane, "<>") == 0)    hpwidevane = "6";
 
   String hpmode = "-2";
-  if(currentSettings.mode == "AUTO") hpmode = "-1";
-  if(currentSettings.mode == "COOL") hpmode = "1";
-  if(currentSettings.mode == "DRY") hpmode = "2";
-  if(currentSettings.mode == "HEAT") hpmode = "3";
-  if(currentSettings.mode == "FAN") hpmode = "4";
+  if(strcmp(currentSettings.mode, "AUTO") == 0) hpmode = "-1";
+  if(strcmp(currentSettings.mode, "COOL") == 0) hpmode = "1";
+  if(strcmp(currentSettings.mode, "DRY") == 0)  hpmode = "2";
+  if(strcmp(currentSettings.mode, "HEAT") == 0) hpmode = "3";
+  if(strcmp(currentSettings.mode, "FAN") == 0)  hpmode = "4";
   if(hppower == "0") hpmode = "0";
 
   metrics.replace("_UNIT_NAME_", hostname);
