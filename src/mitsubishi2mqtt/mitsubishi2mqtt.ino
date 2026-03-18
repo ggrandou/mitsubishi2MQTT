@@ -121,6 +121,12 @@ void setup() {
 #else
   WiFi.hostname(hostname.c_str());
 #endif
+  lastTempSend = 0;
+  lastMqttRetry = 0;
+  lastHpSync = 0;
+  lastRemoteTemp = 0;
+  hpConnectionRetries = 0;
+  hpConnectionTotalRetries = 0;
   if (initWifi()) {
     if (SPIFFS.exists(console_file)) {
       SPIFFS.remove(console_file);
@@ -149,11 +155,6 @@ void setup() {
     server.on("/upload", HTTP_POST, handleUploadDone, handleUploadLoop);
 
     server.begin();
-    lastMqttRetry = 0;
-    lastHpSync = 0;
-    lastRemoteTemp = 0;
-    hpConnectionRetries = 0;
-    hpConnectionTotalRetries = 0;
     if (loadMqtt()) {
       //write_log("Starting MQTT");
       // setup HA topics
