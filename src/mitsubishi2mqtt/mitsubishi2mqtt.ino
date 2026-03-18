@@ -151,6 +151,7 @@ void setup() {
     server.begin();
     lastMqttRetry = 0;
     lastHpSync = 0;
+    lastRemoteTemp = 0;
     hpConnectionRetries = 0;
     hpConnectionTotalRetries = 0;
     if (loadMqtt()) {
