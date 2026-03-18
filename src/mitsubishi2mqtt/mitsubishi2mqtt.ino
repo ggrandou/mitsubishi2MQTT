@@ -1686,43 +1686,32 @@ void haConfig() {
 }
 
 void mqttConnect() {
-  // Loop until we're reconnected
-  int attempts = 0;
-  while (!mqtt_client.connected()) {
-    // Attempt to connect
-    mqtt_client.connect(mqtt_client_id.c_str(), mqtt_username.c_str(), mqtt_password.c_str(), ha_availability_topic.c_str(), 1, true, mqtt_payload_unavailable);
-    // If state < 0 (MQTT_CONNECTED) => network problem we retry 5 times and then waiting for MQTT_RETRY_INTERVAL_MS and retry reapeatly
-    if (mqtt_client.state() < MQTT_CONNECTED) {
-      if (attempts == 5) {
-        lastMqttRetry = millis();
-        return;
-      }
-      else {
-        delay(10);
-        attempts++;
-      }
-    }
-    // If state > 0 (MQTT_CONNECTED) => config or server problem we stop retry
-    else if (mqtt_client.state() > MQTT_CONNECTED) {
-      return;
-    }
-    // We are connected
-    else    {
-      mqtt_client.subscribe(ha_system_set_topic.c_str());
-      mqtt_client.subscribe(ha_debug_pckts_set_topic.c_str());
-      mqtt_client.subscribe(ha_debug_logs_set_topic.c_str());
-      mqtt_client.subscribe(ha_mode_set_topic.c_str());
-      mqtt_client.subscribe(ha_fan_set_topic.c_str());
-      mqtt_client.subscribe(ha_temp_set_topic.c_str());
-      mqtt_client.subscribe(ha_vane_set_topic.c_str());
-      mqtt_client.subscribe(ha_wideVane_set_topic.c_str());
-      mqtt_client.subscribe(ha_remote_temp_set_topic.c_str());
-      mqtt_client.subscribe(ha_custom_packet.c_str());
-      mqtt_client.publish(ha_availability_topic.c_str(), mqtt_payload_available, true); //publish status as available
-      if (others_haa) {
-        haConfig();
-      }
-    }
+  // Single connection attempt - loop() handles retrying via lastMqttRetry
+  // Avoids blocking the web server for multiple TCP timeouts when broker is unreachable
+  lastMqttRetry = millis();
+  mqtt_client.connect(mqtt_client_id.c_str(), mqtt_username.c_str(), mqtt_password.c_str(), ha_availability_topic.c_str(), 1, true, mqtt_payload_unavailable);
+  // If state < 0 (MQTT_CONNECTED) => network problem, will retry after MQTT_RETRY_INTERVAL_MS
+  if (mqtt_client.state() < MQTT_CONNECTED) {
+    return;
+  }
+  // If state > 0 (MQTT_CONNECTED) => config or server problem, stop retry
+  else if (mqtt_client.state() > MQTT_CONNECTED) {
+    return;
+  }
+  // We are connected
+  mqtt_client.subscribe(ha_system_set_topic.c_str());
+  mqtt_client.subscribe(ha_debug_pckts_set_topic.c_str());
+  mqtt_client.subscribe(ha_debug_logs_set_topic.c_str());
+  mqtt_client.subscribe(ha_mode_set_topic.c_str());
+  mqtt_client.subscribe(ha_fan_set_topic.c_str());
+  mqtt_client.subscribe(ha_temp_set_topic.c_str());
+  mqtt_client.subscribe(ha_vane_set_topic.c_str());
+  mqtt_client.subscribe(ha_wideVane_set_topic.c_str());
+  mqtt_client.subscribe(ha_remote_temp_set_topic.c_str());
+  mqtt_client.subscribe(ha_custom_packet.c_str());
+  mqtt_client.publish(ha_availability_topic.c_str(), mqtt_payload_available, true); //publish status as available
+  if (others_haa) {
+    haConfig();
   }
 }
 
