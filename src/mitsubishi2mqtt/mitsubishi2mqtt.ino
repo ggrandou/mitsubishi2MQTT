@@ -354,13 +354,13 @@ bool loadOthers() {
   String haa              = doc["haa"].as<String>();
   String debugPckts       = doc["debugPckts"].as<String>();
   String debugLogs        = doc["debugLogs"].as<String>();
-  if (strcmp(haa.c_str(), "OFF") == 0) {
+  if (haa == "OFF") {
     others_haa = false;
   }
-  if (strcmp(debugPckts.c_str(), "ON") == 0) {
+  if (debugPckts == "ON") {
     _debugModePckts = true;
   }
-  if (strcmp(debugLogs.c_str(), "ON") == 0) {
+  if (debugLogs == "ON") {
     _debugModeLogs = true;
   }
   return true;
@@ -1456,7 +1456,7 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
 
   // HA topics
   // Receive power topic
-  if (strcmp(topic, ha_mode_set_topic.c_str()) == 0) {
+  if (ha_mode_set_topic == topic) {
     String modeUpper = message;
     modeUpper.toUpperCase();
     if (modeUpper == "OFF") {
@@ -1490,7 +1490,7 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
       hp.setModeSetting(modeUpper.c_str());
     }
   }
-  else if (strcmp(topic, ha_temp_set_topic.c_str()) == 0) {
+  else if (ha_temp_set_topic == topic) {
     float temperature = strtof(message.c_str(), NULL);
     float temperature_c = convertLocalUnitToCelsius(temperature, useFahrenheit);
     if (temperature_c < min_temp || temperature_c > max_temp) {
@@ -1502,7 +1502,7 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
     hpSendLocalState();
     hp.setTemperature(temperature_c);
   }
-  else if (strcmp(topic, ha_fan_set_topic.c_str()) == 0) {
+  else if (ha_fan_set_topic == topic) {
     String fanUpper = message;
     fanUpper.toUpperCase();
     String fanSpeed = fanUpper;
@@ -1521,17 +1521,17 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
     hpSendLocalState();
     hp.setFanSpeed(fanSpeed.c_str());
   }
-  else if (strcmp(topic, ha_vane_set_topic.c_str()) == 0) {
+  else if (ha_vane_set_topic == topic) {
     rootInfo["vane"] = message;
     hpSendLocalState();
     hp.setVaneSetting(message.c_str());
   }
-  else if (strcmp(topic, ha_wideVane_set_topic.c_str()) == 0) {
+  else if (ha_wideVane_set_topic == topic) {
     rootInfo["wideVane"] = message;
     hpSendLocalState();
     hp.setWideVaneSetting(message.c_str());
   }
-  else if (strcmp(topic, ha_remote_temp_set_topic.c_str()) == 0) {
+  else if (ha_remote_temp_set_topic == topic) {
     float temperature = strtof(message.c_str(), NULL);
     if (temperature == 0){ //Remote temp disabled by mqtt topic set
       remoteTempActive = false; //clear the remote temp flag
@@ -1543,12 +1543,12 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
       hp.setRemoteTemperature(convertLocalUnitToCelsius(temperature, useFahrenheit));
     }
   }
-  else if (strcmp(topic, ha_system_set_topic.c_str()) == 0) { // We receive command for board
+  else if (ha_system_set_topic == topic) { // We receive command for board
     if (message == "reboot") { // We receive reboot command
       ESP.restart();
     }
   }
-  else if (strcmp(topic, ha_debug_pckts_set_topic.c_str()) == 0) { //if the incoming message is on the heatpump_debug_set_topic topic...
+  else if (ha_debug_pckts_set_topic == topic) { //if the incoming message is on the heatpump_debug_set_topic topic...
     if (message == "on") {
       _debugModePckts = true;
       mqtt_client.publish(ha_debug_pckts_topic.c_str(), (char*)("Debug packets mode enabled"));
@@ -1557,7 +1557,7 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
       mqtt_client.publish(ha_debug_pckts_topic.c_str(), (char *)("Debug packets mode disabled"));
     }
   }
-  else if (strcmp(topic, ha_debug_logs_set_topic.c_str()) == 0) { //if the incoming message is on the heatpump_debug_set_topic topic...
+  else if (ha_debug_logs_set_topic == topic) { //if the incoming message is on the heatpump_debug_set_topic topic...
     if (message == "on") {
       _debugModeLogs = true;
       mqtt_client.publish(ha_debug_logs_topic.c_str(), (char*)("Debug logs mode enabled"));
@@ -1566,7 +1566,7 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
       mqtt_client.publish(ha_debug_logs_topic.c_str(), (char *)("Debug logs mode disabled"));
     }
   }
-  else if(strcmp(topic, ha_custom_packet.c_str()) == 0) { //send custom packet for advance user
+  else if (ha_custom_packet == topic) { //send custom packet for advance user
       // fixed-size buffer: max 20 bytes × "FF " (3 chars) + null = 61 chars
       char buffer[64];
       if (message.length() >= sizeof(buffer)) return; // ignore oversized packets
