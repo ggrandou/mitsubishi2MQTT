@@ -381,6 +381,7 @@ void saveMqtt(String mqttFn, String mqttHost, String mqttPort, String mqttUser,
   File configFile = SPIFFS.open(mqtt_conf, "w");
   if (!configFile) {
     // Serial.println(F("Failed to open config file for writing"));
+    return;
   }
   serializeJson(doc, configFile);
   configFile.close();
@@ -411,6 +412,7 @@ void saveUnit(String tempUnit, String supportMode, String loginPassword, String 
   File configFile = SPIFFS.open(unit_conf, "w");
   if (!configFile) {
     // Serial.println(F("Failed to open config file for writing"));
+    return;
   }
   serializeJson(doc, configFile);
   configFile.close();
@@ -426,6 +428,7 @@ void saveWifi(String apSsid, String apPwd, String hostName, String otaPwd) {
   File configFile = SPIFFS.open(wifi_conf, "w");
   if (!configFile) {
     // Serial.println(F("Failed to open wifi file for writing"));
+    return;
   }
   serializeJson(doc, configFile);
   delay(10);
@@ -442,6 +445,7 @@ void saveOthers(String haa, String haat, String debugPckts, String debugLogs) {
   File configFile = SPIFFS.open(others_conf, "w");
   if (!configFile) {
     // Serial.println(F("Failed to open wifi file for writing"));
+    return;
   }
   serializeJson(doc, configFile);
   delay(10);
@@ -1249,6 +1253,7 @@ void handleUploadLoop() {
 
 void write_log(String log) {
   File logFile = SPIFFS.open(console_file, "a");
+  if (!logFile) return;
   logFile.println(log);
   logFile.close();
 }
