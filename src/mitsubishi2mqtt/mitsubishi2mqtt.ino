@@ -1689,7 +1689,10 @@ void mqttConnect() {
   // Single connection attempt - loop() handles retrying via lastMqttRetry
   // Avoids blocking the web server for multiple TCP timeouts when broker is unreachable
   lastMqttRetry = millis();
+  unsigned long previousTimeout = espClient.getTimeout();
+  espClient.setTimeout(MQTT_CONNECT_TIMEOUT_MS); // short timeout to limit freeze during connect
   mqtt_client.connect(mqtt_client_id.c_str(), mqtt_username.c_str(), mqtt_password.c_str(), ha_availability_topic.c_str(), 1, true, mqtt_payload_unavailable);
+  espClient.setTimeout(previousTimeout);          // restore original timeout
   // If state < 0 (MQTT_CONNECTED) => network problem, will retry after MQTT_RETRY_INTERVAL_MS
   if (mqtt_client.state() < MQTT_CONNECTED) {
     return;
