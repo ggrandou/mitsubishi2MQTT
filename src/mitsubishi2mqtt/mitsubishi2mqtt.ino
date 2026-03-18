@@ -1756,7 +1756,8 @@ bool connectWifi() {
   // Serial.println(ap_ssid);
   // Serial.println(F("Ready"));
   // Serial.print("IP address: ");
-    while (WiFi.localIP().toString() == "0.0.0.0" || WiFi.localIP().toString() == "") {
+    wifi_timeout = millis() + 30000;
+  while ((WiFi.localIP().toString() == "0.0.0.0" || WiFi.localIP().toString() == "") && millis() < wifi_timeout) {
     // Serial.write('.');
     delay(500);
   }
