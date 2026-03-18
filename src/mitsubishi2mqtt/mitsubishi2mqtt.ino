@@ -1444,12 +1444,8 @@ void hpSendLocalState() {
 
 void mqttCallback(char* topic, byte* payload, unsigned int length) {
 
-  // Copy payload into message buffer
-  char message[length + 1];
-  for (unsigned int i = 0; i < length; i++) {
-    message[i] = (char)payload[i];
-  }
-  message[length] = '\0';
+  // Copy payload into a String to avoid VLA on the stack (single alloc + memcpy)
+  String message((char*)payload, length);
 
   // HA topics
   // Receive power topic
@@ -1488,7 +1484,7 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
     }
   }
   else if (strcmp(topic, ha_temp_set_topic.c_str()) == 0) {
-    float temperature = strtof(message, NULL);
+    float temperature = strtof(message.c_str(), NULL);
     float temperature_c = convertLocalUnitToCelsius(temperature, useFahrenheit);
     if (temperature_c < min_temp || temperature_c > max_temp) {
       temperature_c = 23;
@@ -1514,22 +1510,22 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
     } else if (fanUpper == "HIGH") {
       fanSpeed = "4";
     }
-    rootInfo["fan"] = (String) message;
+    rootInfo["fan"] = message;
     hpSendLocalState();
     hp.setFanSpeed(fanSpeed.c_str());
   }
   else if (strcmp(topic, ha_vane_set_topic.c_str()) == 0) {
-    rootInfo["vane"] = (String) message;
+    rootInfo["vane"] = message;
     hpSendLocalState();
-    hp.setVaneSetting(message);
+    hp.setVaneSetting(message.c_str());
   }
   else if (strcmp(topic, ha_wideVane_set_topic.c_str()) == 0) {
-    rootInfo["wideVane"] = (String) message;
+    rootInfo["wideVane"] = message;
     hpSendLocalState();
-    hp.setWideVaneSetting(message);
+    hp.setWideVaneSetting(message.c_str());
   }
   else if (strcmp(topic, ha_remote_temp_set_topic.c_str()) == 0) {
-    float temperature = strtof(message, NULL);
+    float temperature = strtof(message.c_str(), NULL);
     if (temperature == 0){ //Remote temp disabled by mqtt topic set
       remoteTempActive = false; //clear the remote temp flag
       hp.setRemoteTemperature(0.0);
@@ -1541,34 +1537,33 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
     }
   }
   else if (strcmp(topic, ha_system_set_topic.c_str()) == 0) { // We receive command for board
-    if (strcmp(message, "reboot") == 0) { // We receive reboot command
+    if (message == "reboot") { // We receive reboot command
       ESP.restart();
     }
   }
   else if (strcmp(topic, ha_debug_pckts_set_topic.c_str()) == 0) { //if the incoming message is on the heatpump_debug_set_topic topic...
-    if (strcmp(message, "on") == 0) {
+    if (message == "on") {
       _debugModePckts = true;
       mqtt_client.publish(ha_debug_pckts_topic.c_str(), (char*)("Debug packets mode enabled"));
-    } else if (strcmp(message, "off") == 0) {
+    } else if (message == "off") {
       _debugModePckts = false;
       mqtt_client.publish(ha_debug_pckts_topic.c_str(), (char *)("Debug packets mode disabled"));
     }
   }
   else if (strcmp(topic, ha_debug_logs_set_topic.c_str()) == 0) { //if the incoming message is on the heatpump_debug_set_topic topic...
-    if (strcmp(message, "on") == 0) {
+    if (message == "on") {
       _debugModeLogs = true;
       mqtt_client.publish(ha_debug_logs_topic.c_str(), (char*)("Debug logs mode enabled"));
-    } else if (strcmp(message, "off") == 0) {
+    } else if (message == "off") {
       _debugModeLogs = false;
       mqtt_client.publish(ha_debug_logs_topic.c_str(), (char *)("Debug logs mode disabled"));
     }
   }
   else if(strcmp(topic, ha_custom_packet.c_str()) == 0) { //send custom packet for advance user
-      String custom = message;
-
-      // copy custom packet to char array
-      char buffer[(custom.length() + 1)]; // +1 for the NULL at the end
-      custom.toCharArray(buffer, (custom.length() + 1));
+      // fixed-size buffer: max 20 bytes × "FF " (3 chars) + null = 61 chars
+      char buffer[64];
+      if (message.length() >= sizeof(buffer)) return; // ignore oversized packets
+      message.toCharArray(buffer, sizeof(buffer));
 
       byte bytes[20]; // max custom packet bytes is 20
       int byteCount = 0;
