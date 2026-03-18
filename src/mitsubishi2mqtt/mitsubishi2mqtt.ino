@@ -1451,8 +1451,10 @@ void hpSendLocalState() {
 
 void mqttCallback(char* topic, byte* payload, unsigned int length) {
 
-  // Copy payload into a String to avoid VLA on the stack (single alloc + memcpy)
-  String message((char*)payload, length);
+  // Copy payload into a String to avoid VLA on the stack
+  String message;
+  message.reserve(length);
+  message.concat((char*)payload, length);
 
   // HA topics
   // Receive power topic
@@ -1921,7 +1923,7 @@ void loop() {
 		//MQTT failed retry to connect
 		if (mqtt_client.state() < MQTT_CONNECTED)
 		{
-		  if ((millis() - lastMqttRetry > MQTT_RETRY_INTERVAL_MS) or lastMqttRetry == 0) {
+		  if (millis() - lastMqttRetry > MQTT_RETRY_INTERVAL_MS) {
 		    mqttConnect();
 		  }
 		}
